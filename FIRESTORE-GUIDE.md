@@ -1,6 +1,6 @@
 # Firestore Firebase Database Setup Guide for Python Projects Using Poetry and GitHub Actions
 
-This comprehensive guide explains how to set up Firestore for a Python project managed with Poetry, including secure handling of credentials for both local development and GitHub Actions integration.
+This comprehensive guide details the setup of Firestore for a Python project managed with Poetry, including the secure handling of credentials for both local development and GitHub Actions integration, and creating a service account with specific roles.
 
 ## Step 1: Create a Google Account
 
@@ -18,28 +18,40 @@ This comprehensive guide explains how to set up Firestore for a Python project m
    - Click "Add project".
    - Provide a project name and agree to the Firebase terms.
 
-## Step 3: Register Your Project as a Web App
+## Step 3: Create and Download Firebase Service Account Key
 
 1. **Add a Web App**
    - Choose the web icon to add a web app (used for connection settings).
    - Name your web app for identification.
 
-2. **Download Firebase Config**
-   - Note the Firebase config details provided after registration.
+2. **Create a Service Account with Specific Roles**
+   - In the Firebase console, navigate to "Project Settings" → "Service accounts".
+   - Click "Create Service Account".
+   - Enter a name for your service account and description.
+   - Click "Create".
+   - In the "Grant this service account access to project" section, assign the roles:
+     - **Cloud Datastore User** - Provides access to perform administrative tasks on Cloud Datastore and Firestore databases.
+     - **Firestore Service Agent** - Allows the service account to act on behalf of Firebase.
+   - Click "Continue" and then "Done".
+   - Click "Generate new private key", then confirm by clicking "Generate Key".
+   - This downloads a JSON file, your service account key.
 
-## Step 4: Configure Local Development Environment
+## Step 4: Encode and Store Your Service Account Key
 
 1. **Encode Your Firebase Service Account Key**
-   - Obtain your Firebase service account key file (`serviceAccountKey.json`).
-   - Encode this file in base64 format using a tool or command line:
+   - Windows:
+     ```cmd
+     certutil -encode serviceAccountKey.json encoded_key.txt
+     ```
+   - Unix/Linux/Mac:
      ```bash
      base64 serviceAccountKey.json > encoded_key.txt
      ```
-   - Copy the encoded string.
+   - Open `encoded_key.txt` and copy the encoded string.
 
 2. **Create a `.env` File for Local Development**
-   - Create a `.env` file in your project root.
-   - Add the encoded Firebase service account key to the `.env` file:
+   - In your project root, create a `.env` file.
+   - Add the encoded Firebase service account key:
      ```
      FIREBASE_SERVICE_ACCOUNT_BASE64=<paste-your-encoded-key-here>
      ```
