@@ -95,17 +95,18 @@ This comprehensive guide details the setup of Firestore for a Python project man
      ```
 
 3. **Modify GitHub Actions Workflow**
-   - Update your GitHub Actions workflow to include environment variables:
+   - Update your GitHub Actions workflow to include environment variables
+     where `x` is appropriate versions, replace accordingly (example pipeline):
      ```yaml
      jobs:
        build:
          runs-on: ubuntu-latest
          steps:
-         - uses: actions/checkout@v2
+         - uses: actions/checkout@v`x`
          - name: Set up Python
-           uses: actions/setup-python@v2
+           uses: actions/setup-python@v`x`
            with:
-             python-version: '3.x'
+             python-version: '3.`x`'
          - name: Install Dependencies
            run: poetry install
          - name: Run Scripts
