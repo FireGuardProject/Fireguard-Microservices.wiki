@@ -1,6 +1,6 @@
 # Firestore Firebase Database Setup Guide for Python Projects Using Poetry and GitHub Actions
 
-This guide covers the setup of Firestore for a Python project managed with Poetry, with additional steps to integrate into GitHub Actions securely.
+This comprehensive guide explains how to set up Firestore for a Python project managed with Poetry, including secure handling of credentials for both local development and GitHub Actions integration.
 
 ## Step 1: Create a Google Account
 
@@ -27,39 +27,37 @@ This guide covers the setup of Firestore for a Python project managed with Poetr
 2. **Download Firebase Config**
    - Note the Firebase config details provided after registration.
 
-## Step 4: Configure GitHub Actions
+## Step 4: Configure Local Development Environment
 
 1. **Encode Your Firebase Service Account Key**
    - Obtain your Firebase service account key file (`serviceAccountKey.json`).
    - Encode this file in base64 format using a tool or command line:
      ```bash
-     base64 serviceAccountKey.json
+     base64 serviceAccountKey.json > encoded_key.txt
      ```
    - Copy the encoded string.
 
-2. **Store Encoded Key as a Secret in GitHub**
-   - Go to your repository settings in GitHub.
-   - Navigate to "Secrets" and click "New repository secret".
-   - Name your secret (e.g., `FIREBASE_SERVICE_ACCOUNT`) and paste the encoded string as the value.
-
-## Step 5: Set Up Firebase in Your Python Project with Poetry
-
-1. **Add Firebase SDK**
-   - Add `firebase-admin` to your project using Poetry:
-     ```bash
-     poetry add firebase-admin
+2. **Create a `.env` File for Local Development**
+   - Create a `.env` file in your project root.
+   - Add the encoded Firebase service account key to the `.env` file:
+     ```
+     FIREBASE_SERVICE_ACCOUNT_BASE64=<paste-your-encoded-key-here>
      ```
 
-2. **Initialize Firebase in Python**
-   - Modify your Python code to initialize Firebase using the encoded secret from GitHub Actions:
+3. **Set Up `python-decouple` to Manage Environment Variables**
+   - Add `python-decouple` to your Poetry managed environment:
+     ```bash
+     poetry add python-decouple
+     ```
+   - Modify your Python script to use `config` from `decouple`:
      ```python
+     from decouple import config
      import firebase_admin
      from firebase_admin import credentials, firestore
      import base64
-     import os
 
      # Decode the Firebase service account key
-     key_json = base64.b64decode(os.environ['FIREBASE_SERVICE_ACCOUNT'])
+     key_json = base64.b64decode(config('FIREBASE_SERVICE_ACCOUNT_BASE64'))
      cred = credentials.Certificate(key_json)
 
      firebase_admin.initialize_app(cred)
@@ -67,7 +65,7 @@ This guide covers the setup of Firestore for a Python project managed with Poetr
      db = firestore.client()
      ```
 
-## Step 6: Configure Firestore and GitHub Actions
+## Step 5: Configure Firestore and GitHub Actions
 
 1. **Enable Firestore**
    - In the Firebase console, under "Firestore Database", click "Create database" and follow the setup instructions.
@@ -111,4 +109,4 @@ This guide covers the setup of Firestore for a Python project managed with Poetr
 - [Poetry Documentation](https://python-poetry.org/docs/)
 - [GitHub Actions Documentation](https://docs.github.com/en/actions)
 
-This guide facilitat
+This guide ensures that your Firestore integration is secure for both local and CI/CD environments, using best practices for managing sensitive credentials.
